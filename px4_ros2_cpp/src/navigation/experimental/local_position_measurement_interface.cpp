@@ -19,10 +19,13 @@ LocalPositionMeasurementInterface::LocalPositionMeasurementInterface(
   _pose_frame(poseFrameToMessageFrame(pose_frame)),
   _velocity_frame(velocityFrameToMessageFrame(velocity_frame))
 {
+  // best_effort to match the uXRCE-DDS agent's QoS for /fmu/in/* — RELIABLE
+  // here would make the DDS layer retransmit over the best-effort serial
+  // link, adding load instead of reducing it.
   _aux_local_position_pub = node.create_publisher<AuxLocalPosition>(
     topicNamespacePrefix() + "fmu/in/vehicle_visual_odometry" +
     px4_ros2::getMessageNameVersion<AuxLocalPosition>(),
-    10);
+    rclcpp::QoS(10).best_effort());
 }
 
 void LocalPositionMeasurementInterface::update(
